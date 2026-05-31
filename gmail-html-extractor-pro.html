@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail HTML Extractor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #15151e;
+            --bg-card: #1a1a28;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --text-muted: #52525b;
+            --border: #27272f;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+        
+        /* Info Alert */
+        .info-alert {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-alert h5 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .info-alert p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-alert small {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: -0.01em;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-google {
+            background: white;
+            color: #1f2937;
+            border: 1px solid var(--border);
+        }
+        
+        .btn-google:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-card);
+            border-color: var(--accent-primary);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        /* Email Cards */
+        .email-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.4s ease-out backwards;
+        }
+        
+        .email-card:nth-child(1) { animation-delay: 0.05s; }
+        .email-card:nth-child(2) { animation-delay: 0.1s; }
+        .email-card:nth-child(3) { animation-delay: 0.15s; }
+        .email-card:nth-child(4) { animation-delay: 0.2s; }
+        .email-card:nth-child(5) { animation-delay: 0.25s; }
+        
+        .email-card:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateX(4px);
+        }
+        
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .email-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+        
+        .email-badge {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .html-preview {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .html-preview::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .html-preview::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 3px;
+        }
+        
+        .html-preview::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+        
+        .code-line {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-primary);
+            border-radius: 8px;
+            padding: 0.875rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            word-break: break-all;
+        }
+        
+        .code-line:hover {
+            background: var(--bg-secondary);
+            border-left-color: var(--success);
+            transform: translateX(4px);
+        }
+        
+        .line-number {
+            color: var(--text-muted);
+            margin-right: 1rem;
+            user-select: none;
+            font-weight: 500;
+        }
+        
+        /* Status Messages */
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+        
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+        
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: var(--accent-primary);
+        }
+        
+        /* Stats Badge */
+        .stats-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        /* Utilities */
+        .text-center { text-align: center; }
+        .mb-3 { margin-bottom: 1.5rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .d-flex { display: flex; }
+        .justify-between { justify-content: space-between; }
+        .align-center { align-items: center; }
+        .gap-2 { gap: 1rem; }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            body {
+                padding: 1rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Gmail HTML Extractor</h1>
+            <p>Extract and decode newsletter HTML sources with precision</p>
+        </div>
+
+        <!-- Info Alert -->
+        <div class="info-alert">
+            <h5>🔒 Secure & Intelligent Extraction</h5>
+            <p>Advanced HTML detection that finds newsletter content regardless of encoding. Automatically converts Base64 and Quoted-Printable to clean UTF-8.</p>
+            <small><strong>Setup Required:</strong> Add your Google Cloud credentials (CLIENT_ID and API_KEY) in the code below.</small>
+        </div>
+
+        <!-- Auth Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">🔐</div>
+                <div class="card-title">Authentication</div>
+            </div>
+            
+            <div class="text-center">
+                <button id="authorizeButton" class="btn btn-google">
+                    <svg width="18" height="18" viewBox="0 0 48 48">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    </svg>
+                    Sign in with Google
+                </button>
+                <button id="signoutButton" class="btn btn-secondary" style="display:none;">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+
+        <!-- Controls Card -->
+        <div id="controls" class="card" style="display: none;">
+            <div class="card-header">
+                <div class="card-icon">⚙️</div>
+                <div class="card-title">Extraction Settings</div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Number of emails to extract</label>
+                    <input type="number" id="numEmails" class="form-control" value="10" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Search filter (optional)</label>
+                    <input type="text" id="searchQuery" class="form-control" placeholder="newsletter, from:sender.com">
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <button class="btn btn-primary" onclick="extractHTML()">
+                    <span>🔍</span>
+                    Extract HTML Sources
+                </button>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div id="status" class="text-center"></div>
+
+        <!-- Results Card -->
+        <div id="resultsCard" class="card" style="display: none;">
+            <div class="card-header">
+                <div class="d-flex align-center gap-2">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">Extracted Sources</div>
+                </div>
+                <span class="stats-badge" id="htmlCount">
+                    <span>📧</span>
+                    <span>0 emails</span>
+                </span>
+            </div>
+            
+            <div class="alert alert-info mb-3">
+                <span>💡</span>
+                <span><strong>Tip:</strong> Click any code line to copy it to your clipboard</span>
+            </div>
+
+            <div id="htmlList"></div>
+            
+            <div class="d-flex justify-between gap-2 mt-3">
+                <button class="btn btn-success" onclick="downloadAllHTML()">
+                    📥 Download TXT
+                </button>
+                <button class="btn btn-secondary" onclick="copyAllHTML()">
+                    📋 Copy All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script src="https://accounts.google.com/gsi/client"></script>
+    
+    <script>
+        // ============================================
+        // REPLACE THESE WITH YOUR ACTUAL CREDENTIALS
+        // ============================================
+        const CLIENT_ID = '387092208508-v7r5h961s4nsbslma9k7r2bmg2ef1jcm.apps.googleusercontent.com';
+        const API_KEY = 'AIzaSyDmiLeS3utl8BO9799LqhugAcA6zVCiy9k';
+        
+        const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/gmail/v1/rest';
+        const SCOPES = 'https://www.googleapis.com/auth/gmail.readonly';
+
+        let tokenClient;
+        let gapiInited = false;
+        let gisInited = false;
+        let extractedHTML = [];
+
+        document.getElementById('authorizeButton').style.visibility = 'hidden';
+        document.getElementById('signoutButton').style.visibility = 'hidden';
+
+        function gapiLoaded() {
+            gapi.load('client', initializeGapiClient);
+        }
+
+        async function initializeGapiClient() {
+            await gapi.client.init({
+                apiKey: API_KEY,
+                discoveryDocs: [DISCOVERY_DOC],
+            });
+            gapiInited = true;
+            maybeEnableButtons();
+        }
+
+        function gisLoaded() {
+            tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: CLIENT_ID,
+                scope: SCOPES,
+                callback: '',
+            });
+            gisInited = true;
+            maybeEnableButtons();
+        }
+
+        function maybeEnableButtons() {
+            if (gapiInited && gisInited) {
+                document.getElementById('authorizeButton').style.visibility = 'visible';
+            }
+        }
+
+        function handleAuthClick() {
+            tokenClient.callback = async (resp) => {
+                if (resp.error !== undefined) {
+                    throw (resp);
+                }
+                document.getElementById('signoutButton').style.display = 'block';
+                document.getElementById('authorizeButton').style.display = 'none';
+                document.getElementById('controls').style.display = 'block';
+                document.getElementById('status').innerHTML = '<div class="alert alert-success"><span>✅</span><span>Successfully connected to Gmail!</span></div>';
+            };
+
+            if (gapi.client.getToken() === null) {
+                tokenClient.requestAccessToken({prompt: 'consent'});
+            } else {
+                tokenClient.requestAccessToken({prompt: ''});
+            }
+        }
+
+        function handleSignoutClick() {
+            const token = gapi.client.getToken();
+            if (token !== null) {
+                google.accounts.oauth2.revoke(token.access_token);
+                gapi.client.setToken('');
+                document.getElementById('authorizeButton').style.display = 'block';
+                document.getElementById('signoutButton').style.display = 'none';
+                document.getElementById('controls').style.display = 'none';
+                document.getElementById('resultsCard').style.display = 'none';
+                document.getElementById('status').innerHTML = '';
+                extractedHTML = [];
+            }
+        }
+
+        async function extractHTML() {
+            const numEmails = document.getElementById('numEmails').value;
+            const searchQuery = document.getElementById('searchQuery').value;
+            const statusDiv = document.getElementById('status');
+            
+            statusDiv.innerHTML = '<div class="alert alert-info"><span class="spinner"></span><span>Scanning your inbox...</span></div>';
+            extractedHTML = [];
+            
+            try {
+                let query = searchQuery || 'newsletter OR unsubscribe';
+                
+                const response = await gapi.client.gmail.users.messages.list({
+                    'userId': 'me',
+                    'maxResults': parseInt(numEmails),
+                    'q': query
+                });
+
+                const messages = response.result.messages || [];
+                
+                if (messages.length === 0) {
+                    statusDiv.innerHTML = '<div class="alert alert-warning"><span>⚠️</span><span>No messages found matching your criteria</span></div>';
+                    return;
+                }
+
+                statusDiv.innerHTML = '<div class="alert alert-info"><span class="spinner"></span><span>Found ' + messages.length + ' messages. Extracting HTML...</span></div>';
+
+                for (let i = 0; i < messages.length; i++) {
+                    const msg = await gapi.client.gmail.users.messages.get({
+                        'userId': 'me',
+                        'id': messages[i].id,
+                        'format': 'raw'
+                    });
+
+                    const rawEmail = msg.result.raw;
+                    const base64Email = rawEmail.replace(/-/g, '+').replace(/_/g, '/');
+                    const decodedEmail = atob(base64Email);
+                    const htmlContent = extractHTMLFromEmail(decodedEmail);
+                    
+                    if (htmlContent) {
+                        extractedHTML.push({
+                            index: i + 1,
+                            html: htmlContent,
+                            subject: getSubjectFromEmail(decodedEmail)
+                        });
+                    }
+
+                    if (i % 5 === 0) {
+                        statusDiv.innerHTML = '<div class="alert alert-info"><span class="spinner"></span><span>Processing: ' + (i + 1) + '/' + messages.length + '</span></div>';
+                    }
+                }
+
+                displayResults();
+                statusDiv.innerHTML = '<div class="alert alert-success"><span>✅</span><span>Successfully extracted ' + extractedHTML.length + ' HTML sources!</span></div>';
+
+            } catch (error) {
+                console.error('Error:', error);
+                statusDiv.innerHTML = '<div class="alert alert-warning"><span>❌</span><span>Error: ' + error.message + '</span></div>';
+            }
+        }
+
+        function extractHTMLFromEmail(emailText) {
+            let htmlContent = '';
+            const htmlPartMatch = emailText.match(/Content-Type:\s*text\/html[^]*?(?=--|\r\n\r\n[^-]|$)/i);
+            
+            if (htmlPartMatch) {
+                let htmlPart = htmlPartMatch[0];
+                const encodingMatch = htmlPart.match(/Content-Transfer-Encoding:\s*(\S+)/i);
+                const encoding = encodingMatch ? encodingMatch[1].toLowerCase() : 'none';
+                const contentStart = htmlPart.indexOf('\r\n\r\n');
+                
+                if (contentStart !== -1) {
+                    htmlContent = htmlPart.substring(contentStart + 4);
+                    
+                    if (encoding === 'base64') {
+                        try {
+                            htmlContent = atob(htmlContent.replace(/\s/g, ''));
+                        } catch(e) {
+                            console.error('Base64 decode error:', e);
+                        }
+                    } else if (encoding === 'quoted-printable') {
+                        htmlContent = decodeQuotedPrintable(htmlContent);
+                    }
+                }
+            }
+            
+            if (!htmlContent || htmlContent.length < 50) {
+                const patterns = [
+                    /<!DOCTYPE[^>]*>/i,
+                    /<html[^>]*>/i,
+                    /<HTML[^>]*>/i,
+                    /<head[^>]*>/i,
+                    /<body[^>]*>/i,
+                    /<table[^>]*>/i,
+                    /<div[^>]*>/i
+                ];
+                
+                for (let pattern of patterns) {
+                    const match = emailText.match(pattern);
+                    if (match) {
+                        const startIndex = emailText.indexOf(match[0]);
+                        htmlContent = emailText.substring(startIndex);
+                        const endPatterns = ['</html>', '</HTML>', '</body>', '</BODY>'];
+                        let endIndex = -1;
+                        
+                        for (let endPattern of endPatterns) {
+                            const idx = htmlContent.lastIndexOf(endPattern);
+                            if (idx > endIndex) {
+                                endIndex = idx + endPattern.length;
+                            }
+                        }
+                        
+                        if (endIndex > 0) {
+                            htmlContent = htmlContent.substring(0, endIndex);
+                        }
+                        break;
+                    }
+                }
+            }
+            
+            htmlContent = htmlContent.trim();
+            htmlContent = htmlContent.replace(/^[\s\S]*?(?=<!DOCTYPE|<html|<HTML|<head|<body|<table|<div)/i, '');
+            htmlContent = ensureUTF8(htmlContent);
+            htmlContent = htmlContent.replace(/\s+/g, ' ').trim();
+            
+            return htmlContent || null;
+        }
+
+        function decodeQuotedPrintable(str) {
+            str = str.replace(/=\r?\n/g, '');
+            str = str.replace(/=([0-9A-F]{2})/gi, function(match, hex) {
+                return String.fromCharCode(parseInt(hex, 16));
+            });
+            str = str.replace(/=$/gm, '');
+            return str;
+        }
+        
+        function ensureUTF8(htmlContent) {
+            if (/=[0-9A-F]{2}/i.test(htmlContent)) {
+                htmlContent = decodeQuotedPrintable(htmlContent);
+            }
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = htmlContent;
+            htmlContent = textarea.value;
+            return htmlContent;
+        }
+
+        function getSubjectFromEmail(emailText) {
+            const subjectMatch = emailText.match(/^Subject:\s*(.*)$/m);
+            return subjectMatch ? subjectMatch[1].trim() : 'No Subject';
+        }
+
+        function displayResults() {
+            const htmlList = document.getElementById('htmlList');
+            const resultsCard = document.getElementById('resultsCard');
+            const htmlCount = document.getElementById('htmlCount');
+            
+            htmlList.innerHTML = '';
+            
+            extractedHTML.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'email-card';
+                
+                const preview = item.html.substring(0, 200) + '...';
+                
+                card.innerHTML = `
+                    <div class="email-header">
+                        <div class="email-title">Email ${item.index}: ${escapeHTML(item.subject)}</div>
+                        <div class="email-badge">${item.html.length.toLocaleString()} chars</div>
+                    </div>
+                    <div class="html-preview">${escapeHTML(preview)}</div>
+                    <div class="code-line" onclick="copyToClipboard(${index}, this)">
+                        <span class="line-number">Line ${item.index}:</span>${escapeHTML(item.html.substring(0, 100))}...
+                    </div>
+                `;
+                
+                htmlList.appendChild(card);
+            });
+
+            htmlCount.innerHTML = '<span>📧</span><span>' + extractedHTML.length + ' emails</span>';
+            resultsCard.style.display = 'block';
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function copyToClipboard(index, element) {
+            const html = extractedHTML[index].html;
+            navigator.clipboard.writeText(html).then(() => {
+                const original = element.style.borderLeftColor;
+                element.style.borderLeftColor = '#10b981';
+                setTimeout(() => {
+                    element.style.borderLeftColor = original;
+                }, 500);
+            });
+        }
+
+        function copyAllHTML() {
+            const allLines = extractedHTML.map(item => item.html).join('\n');
+            navigator.clipboard.writeText(allLines).then(() => {
+                alert('✅ Copied all ' + extractedHTML.length + ' HTML sources to clipboard!\n\nEach email is on a separate line.');
+            });
+        }
+
+        function downloadAllHTML() {
+            const allLines = extractedHTML.map((item, index) => {
+                return 'Line ' + (index + 1) + ': ' + item.html;
+            }).join('\n');
+            
+            const blob = new Blob([allLines], { type: 'text/plain;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'gmail-html-sources-' + new Date().toISOString().split('T')[0] + '.txt';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        document.getElementById('authorizeButton').onclick = handleAuthClick;
+        document.getElementById('signoutButton').onclick = handleSignoutClick;
+
+        gapiLoaded();
+        gisLoaded();
+    </script>
+</body>
+</html>
